@@ -4,3 +4,7 @@ blockExoticSubdeps: true
 strictDepBuilds: true
 allowBuilds:
   esbuild: false
+# viem pins an affected ws release. Remove this override when viem requires
+# a patched version (GHSA-37g9-w4hg-h9qr).
+overrides:
+  'viem>ws@>=8.0.0 <8.23.0': 8.23.0
