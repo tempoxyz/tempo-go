@@ -9,6 +9,7 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -104,7 +105,7 @@ func (c *Client) SignTransaction(ctx context.Context, tx interface{}) (string, e
 
 	response, err := c.sendRequest(ctx, request)
 	if err != nil {
-		return "", fmt.Errorf("failed to send eth_signTransaction request to %s: %w", c.rpcURL, err)
+		return "", fmt.Errorf("failed to send eth_signTransaction request: %w", err)
 	}
 
 	if err := response.CheckError(); err != nil {
@@ -146,7 +147,7 @@ func (c *Client) SendRawTransactionWithMethod(ctx context.Context, method, seria
 
 	response, err := c.sendRequest(ctx, request)
 	if err != nil {
-		return "", fmt.Errorf("failed to send %s request to %s: %w", method, c.rpcURL, err)
+		return "", fmt.Errorf("failed to send %s request: %w", method, err)
 	}
 
 	if err := response.CheckError(); err != nil {
@@ -180,7 +181,7 @@ func (c *Client) sendRequest(ctx context.Context, request *JSONRPCRequest) (*JSO
 
 	httpResp, err := c.do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to send HTTP request: %w", err)
+		return nil, fmt.Errorf("failed to send HTTP request: %w", withoutURL(err))
 	}
 	defer httpResp.Body.Close()
 
@@ -234,7 +235,7 @@ func (c *Client) do(req *http.Request) (*http.Response, error) {
 func (c *Client) newHTTPRequest(ctx context.Context, body []byte) (*http.Request, error) {
 	req, err := http.NewRequestWithContext(ctx, "POST", c.rpcURL, bytes.NewReader(body))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create HTTP request: %w", err)
+		return nil, fmt.Errorf("failed to create HTTP request: %w", withoutURL(err))
 	}
 	for name, value := range c.headers {
 		req.Header.Set(name, value)
@@ -244,6 +245,18 @@ func (c *Client) newHTTPRequest(ctx context.Context, body []byte) (*http.Request
 		req.SetBasicAuth(c.username, c.password)
 	}
 	return req, nil
+}
+
+// withoutURL returns err without the request URL that net/http names in a
+// *url.Error, since an RPC URL may hold an API key in its path or query. It
+// keeps the operation and wraps the underlying error, so errors.Is and
+// errors.As still find causes such as context.DeadlineExceeded or a net.Error
+// timeout.
+func withoutURL(err error) error {
+	if urlErr, ok := err.(*url.Error); ok {
+		return fmt.Errorf("%s: %w", urlErr.Op, urlErr.Err)
+	}
+	return err
 }
 
 // parseHexUint64 parses a hex string (with or without 0x prefix) to uint64.
@@ -422,7 +435,7 @@ func (c *Client) SendBatch(ctx context.Context, batch *BatchRequest) ([]*JSONRPC
 
 	httpResp, err := c.do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to send batch request: %w", err)
+		return nil, fmt.Errorf("failed to send batch request: %w", withoutURL(err))
 	}
 	defer httpResp.Body.Close()
 
