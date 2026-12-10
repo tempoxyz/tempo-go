@@ -1,5 +1,13 @@
 # Changelog
 
+## `github.com/tempoxyz/tempo-go@0.8.1`
+
+### Patch Changes
+
+- Removed the RPC URL's path and query, which may hold an API key, from `pkg/client` errors. Transport errors still wrap a `*url.Error`, now naming only the URL's scheme and host, so `errors.Is` and `errors.As` still find the `*url.Error`, a `net.Error` and causes such as `context.DeadlineExceeded`. (by @brendanjryan, [#150](https://github.com/tempoxyz/tempo-go/pull/150))
+- Removed the unused internal `encodeSignature` helper and simplified token-limit ABI conversion, found by the staticcheck CI job. (by @brendanjryan, [#144](https://github.com/tempoxyz/tempo-go/pull/144))
+- Trimmed the module's dependencies: go-cmp is no longer compiled into `pkg/transaction`, and the integration tests (`tests/`) and the `parallel-nonces` example moved into their own modules, so go-ethereum's KZG and BLS packages (gnark-crypto, go-eth-kzg, c-kzg-4844, blst) and godotenv no longer appear in the root `go.mod`. (by @brendanjryan, [#141](https://github.com/tempoxyz/tempo-go/pull/141))
+
 ## `github.com/tempoxyz/tempo-go@0.8.0`
 
 ### Minor Changes
