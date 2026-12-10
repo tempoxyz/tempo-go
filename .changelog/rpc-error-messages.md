@@ -2,4 +2,4 @@
 github.com/tempoxyz/tempo-go: patch
 ---
 
-Removed the RPC URL, which may hold an API key in its path or query, from `pkg/client` errors. Transport errors now wrap the underlying error with the request operation instead of a `*url.Error`, so `errors.Is` and `errors.As` still find causes such as `context.DeadlineExceeded` or a `net.Error` timeout.
+Removed the RPC URL's path and query, which may hold an API key, from `pkg/client` errors. Transport errors still wrap a `*url.Error`, now naming only the URL's scheme and host, so `errors.Is` and `errors.As` still find the `*url.Error`, a `net.Error` and causes such as `context.DeadlineExceeded`.

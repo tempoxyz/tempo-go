@@ -247,16 +247,26 @@ func (c *Client) newHTTPRequest(ctx context.Context, body []byte) (*http.Request
 	return req, nil
 }
 
-// withoutURL returns err without the request URL that net/http names in a
-// *url.Error, since an RPC URL may hold an API key in its path or query. It
-// keeps the operation and wraps the underlying error, so errors.Is and
-// errors.As still find causes such as context.DeadlineExceeded or a net.Error
-// timeout.
+// withoutURL cuts the request URL that net/http names in a *url.Error down to
+// its scheme and host, since an RPC URL may hold an API key in its path or
+// query. It returns a new *url.Error with the same operation and cause, so
+// errors.Is and errors.As still find the *url.Error, a net.Error and causes
+// such as context.DeadlineExceeded.
 func withoutURL(err error) error {
 	if urlErr, ok := err.(*url.Error); ok {
-		return fmt.Errorf("%s: %w", urlErr.Op, urlErr.Err)
+		return &url.Error{Op: urlErr.Op, URL: schemeAndHost(urlErr.URL), Err: urlErr.Err}
 	}
 	return err
+}
+
+// schemeAndHost returns rawURL's scheme and host, or "" when rawURL does not
+// parse into both.
+func schemeAndHost(rawURL string) string {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
 }
 
 // parseHexUint64 parses a hex string (with or without 0x prefix) to uint64.
