@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { alphausd } from 'viem/tokens'
+import { pathusd } from 'viem/tokens'
 
 export class Config {
   readonly tempoRpcUrl: string;
@@ -8,7 +8,7 @@ export class Config {
   readonly feePayerServerUrl: string;
   readonly feePayerAuthToken: string;
   readonly clientPrivateKey: `0x${string}`;
-  readonly alphaUsdAddress: `0x${string}`;
+  readonly tokenAddress: `0x${string}`;
   readonly chainId: number;
 
   constructor() {
@@ -25,7 +25,8 @@ export class Config {
       throw new Error('TEMPO_CLIENT_PRIVATE_KEY environment variable is required');
     }
     this.clientPrivateKey = privateKey as `0x${string}`;
-    this.alphaUsdAddress = (process.env.ALPHAUSD_ADDRESS || alphausd(42431).address) as `0x${string}`;
+    // ALPHAUSD_ADDRESS is the old name of TOKEN_ADDRESS.
+    this.tokenAddress = (process.env.TOKEN_ADDRESS || process.env.ALPHAUSD_ADDRESS || pathusd(42431).address) as `0x${string}`;
   }
 
   /**

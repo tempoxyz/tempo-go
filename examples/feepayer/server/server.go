@@ -36,7 +36,7 @@ type Config struct {
 	TempoPassword string
 
 	FeePayerPrivateKey string
-	AlphaUSDAddress    string
+	TokenAddress       string
 	ChainID            int
 }
 
@@ -51,7 +51,7 @@ func LoadConfigFromEnv() (*Config, error) {
 		TempoUsername:      getEnv("TEMPO_USERNAME", ""),
 		TempoPassword:      getEnv("TEMPO_PASSWORD", ""),
 		FeePayerPrivateKey: getEnv("TEMPO_FEE_PAYER_PRIVATE_KEY", ""),
-		AlphaUSDAddress:    getEnv("ALPHAUSD_ADDRESS", "0x20c0000000000000000000000000000000000001"),
+		TokenAddress:       getEnv("TOKEN_ADDRESS", getEnv("ALPHAUSD_ADDRESS", transaction.PathUSDAddress.Hex())), // ALPHAUSD_ADDRESS is its old name.
 		ChainID:            getEnvInt("TEMPO_CHAIN_ID", 42431),
 	}
 
@@ -67,8 +67,8 @@ func (c *Config) Validate() error {
 	if len(c.AuthToken) < 32 {
 		return fmt.Errorf("FEE_PAYER_AUTH_TOKEN must contain at least 32 characters")
 	}
-	if !common.IsHexAddress(c.AlphaUSDAddress) {
-		return fmt.Errorf("ALPHAUSD_ADDRESS must be a valid address")
+	if !common.IsHexAddress(c.TokenAddress) {
+		return fmt.Errorf("TOKEN_ADDRESS must be a valid address")
 	}
 	if c.TempoRPCURL == "" {
 		return fmt.Errorf("TEMPO_RPC_URL is required")
@@ -78,8 +78,8 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("TEMPO_FEE_PAYER_PRIVATE_KEY is required")
 	}
 
-	if c.AlphaUSDAddress == "" {
-		return fmt.Errorf("ALPHAUSD_ADDRESS is required")
+	if c.TokenAddress == "" {
+		return fmt.Errorf("TOKEN_ADDRESS is required")
 	}
 
 	if c.Port <= 0 || c.Port > 65535 {
@@ -99,7 +99,7 @@ func (c *Config) Print() {
 	fmt.Printf("Port: %d\n", c.Port)
 	fmt.Printf("Tempo RPC URL: %s\n", c.TempoRPCURL)
 	fmt.Printf("Tempo Username: %s\n", c.TempoUsername)
-	fmt.Printf("AlphaUSD Address: %s\n", c.AlphaUSDAddress)
+	fmt.Printf("Token Address: %s\n", c.TokenAddress)
 	fmt.Printf("Chain ID: %d\n", c.ChainID)
 }
 
@@ -145,7 +145,7 @@ func NewFeePayerServer(cfg *Config, sgn *signer.Signer, tempoClient *client.Clie
 		chainID:      cfg.ChainID,
 		signer:       sgn,
 		tempoClient:  tempoClient,
-		tokenAddress: cfg.AlphaUSDAddress,
+		tokenAddress: cfg.TokenAddress,
 	}
 }
 

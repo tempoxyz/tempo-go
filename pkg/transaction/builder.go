@@ -14,7 +14,7 @@ import (
 //	tx := transaction.NewBuilder().
 //	    SetGas(100000).
 //	    AddCall(toAddress, big.NewInt(0), data).
-//	    SetFeeToken(transaction.AlphaUSDAddress).
+//	    SetFeeToken(transaction.PathUSDAddress).
 //	    Build()
 type Builder struct {
 	tx *Tx

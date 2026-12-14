@@ -11,6 +11,32 @@ import (
 	"github.com/tempoxyz/tempo-go/pkg/transaction"
 )
 
+func TestLoadConfigTokenAddress(t *testing.T) {
+	alphaUSD := "0x20c0000000000000000000000000000000000001"
+	ousd := "0x20c0000000000000000000006a37da5c996874be"
+	for _, tc := range []struct {
+		name, token, legacy, want string
+	}{
+		{"default", "", "", transaction.PathUSDAddress.Hex()},
+		{"legacy name", "", alphaUSD, alphaUSD},
+		{"new name wins", ousd, alphaUSD, ousd},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("FEE_PAYER_AUTH_TOKEN", strings.Repeat("a", 32))
+			t.Setenv("TEMPO_FEE_PAYER_PRIVATE_KEY", "0x01")
+			t.Setenv("TOKEN_ADDRESS", tc.token)
+			t.Setenv("ALPHAUSD_ADDRESS", tc.legacy)
+			cfg, err := LoadConfigFromEnv()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.TokenAddress != tc.want {
+				t.Fatalf("TokenAddress = %s, want %s", cfg.TokenAddress, tc.want)
+			}
+		})
+	}
+}
+
 func TestRelayRejectsUnauthenticatedRequests(t *testing.T) {
 	s := &FeePayerServer{authToken: strings.Repeat("a", 32)}
 	for _, token := range []string{"", "Bearer wrong"} {
@@ -86,7 +112,7 @@ func TestRelayRequestBodyLimit(t *testing.T) {
 
 func TestConfigRequiresAuthentication(t *testing.T) {
 	for _, token := range []string{"", "short", strings.Repeat("a", 32)} {
-		c := &Config{AuthToken: token, AlphaUSDAddress: "0x20c0000000000000000000000000000000000001", TempoRPCURL: "http://localhost:8545", FeePayerPrivateKey: "test", Port: 3000, ChainID: 42431}
+		c := &Config{AuthToken: token, TokenAddress: "0x20c0000000000000000000000000000000000000", TempoRPCURL: "http://localhost:8545", FeePayerPrivateKey: "test", Port: 3000, ChainID: 42431}
 		if (c.Validate() == nil) != (len(token) >= 32) {
 			t.Fatal("unexpected authentication validation")
 		}
