@@ -1,5 +1,11 @@
 # Changelog
 
+## `github.com/tempoxyz/tempo-go@0.8.2`
+
+### Patch Changes
+
+- Switched the docs, examples, and testnet integration tests from the AlphaUSD, BetaUSD, and ThetaUSD test tokens to pathUSD and OUSD, which the testnet faucet funds. The fee payer example reads its token from `TOKEN_ADDRESS` and still accepts the old `ALPHAUSD_ADDRESS`. (by @brendanjryan, [#152](https://github.com/tempoxyz/tempo-go/pull/152))
+
 ## `github.com/tempoxyz/tempo-go@0.8.1`
 
 ### Patch Changes
