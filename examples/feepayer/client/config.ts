@@ -25,7 +25,8 @@ export class Config {
       throw new Error('TEMPO_CLIENT_PRIVATE_KEY environment variable is required');
     }
     this.clientPrivateKey = privateKey as `0x${string}`;
-    this.tokenAddress = (process.env.TOKEN_ADDRESS || pathusd(42431).address) as `0x${string}`;
+    // ALPHAUSD_ADDRESS is the old name of TOKEN_ADDRESS.
+    this.tokenAddress = (process.env.TOKEN_ADDRESS || process.env.ALPHAUSD_ADDRESS || pathusd(42431).address) as `0x${string}`;
   }
 
   /**

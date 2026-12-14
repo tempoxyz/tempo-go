@@ -51,7 +51,7 @@ func LoadConfigFromEnv() (*Config, error) {
 		TempoUsername:      getEnv("TEMPO_USERNAME", ""),
 		TempoPassword:      getEnv("TEMPO_PASSWORD", ""),
 		FeePayerPrivateKey: getEnv("TEMPO_FEE_PAYER_PRIVATE_KEY", ""),
-		TokenAddress:       getEnv("TOKEN_ADDRESS", transaction.PathUSDAddress.Hex()),
+		TokenAddress:       getEnv("TOKEN_ADDRESS", getEnv("ALPHAUSD_ADDRESS", transaction.PathUSDAddress.Hex())), // ALPHAUSD_ADDRESS is its old name.
 		ChainID:            getEnvInt("TEMPO_CHAIN_ID", 42431),
 	}
 

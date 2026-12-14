@@ -31,6 +31,7 @@ var (
 	alphaUSD        = common.HexToAddress("0x20C0000000000000000000000000000000000001")
 	betaUSD         = common.HexToAddress("0x20C0000000000000000000000000000000000002")
 	thetaUSD        = common.HexToAddress("0x20C0000000000000000000000000000000000003")
+	ousd            = common.HexToAddress("0x20c0000000000000000000006a37da5c996874be")
 	feeController   = common.HexToAddress("0xfeec000000000000000000000000000000000000")
 	accountKeychain = common.HexToAddress("0xAAAAAAAA00000000000000000000000000000000")
 	lpRecipient     = common.HexToAddress("0x6c4143BEd3A13cf9E5E43d45C60aD816FC091d0c")
@@ -97,6 +98,25 @@ func isT8OrLater() bool {
 
 func isT12OrLater() bool {
 	return isAtLeast(12)
+}
+
+// moderatoChainID is the chain ID of Tempo testnet (moderato).
+const moderatoChainID = 42431
+
+// namedToken is a TIP-20 stablecoin with a subtest name.
+type namedToken struct {
+	name  string
+	token common.Address
+}
+
+// stablecoins returns the faucet-funded stablecoins other than pathUSD.
+// The testnet (moderato) faucet funds only pathUSD and OUSD. Devnet faucets
+// also fund AlphaUSD, BetaUSD, and ThetaUSD.
+func (tc *testContext) stablecoins() []namedToken {
+	if tc.chainID == moderatoChainID {
+		return []namedToken{{"OUSD", ousd}}
+	}
+	return []namedToken{{"AlphaUSD", alphaUSD}, {"BetaUSD", betaUSD}, {"ThetaUSD", thetaUSD}}
 }
 
 // testContext encapsulates common test dependencies and helpers
@@ -610,21 +630,16 @@ func TestIntegration_TIP20Selectors(t *testing.T) {
 	}
 }
 
+// feeLiquidityGasLimit covers a fee AMM mint for OUSD from a new account on
+// testnet, which uses about 550,000 gas.
+const feeLiquidityGasLimit = 1_000_000
+
 // TestIntegration_FeeTokenLiquidity tests adding fee token liquidity
 func TestIntegration_FeeTokenLiquidity(t *testing.T) {
 	tc := newTestContext(t)
 	sender := tc.createAndFundSigner()
 
-	feeTokens := []struct {
-		name  string
-		token common.Address
-	}{
-		{"AlphaUSD", alphaUSD},
-		{"BetaUSD", betaUSD},
-		{"ThetaUSD", thetaUSD},
-	}
-
-	for _, ft := range feeTokens {
+	for _, ft := range tc.stablecoins() {
 		t.Run(ft.name, func(t *testing.T) {
 			calldata := encodeCalldata(
 				mintSelector,
@@ -636,7 +651,7 @@ func TestIntegration_FeeTokenLiquidity(t *testing.T) {
 
 			tx := tc.newTxBuilder().
 				SetNonce(tc.getNonce(sender.Address())).
-				SetGas(500000).
+				SetGas(feeLiquidityGasLimit).
 				AddCall(feeController, big.NewInt(0), calldata).
 				Build()
 
@@ -653,15 +668,7 @@ func TestIntegration_SendWithFeeToken(t *testing.T) {
 	tc := newTestContext(t)
 	sender := tc.createAndFundSigner()
 
-	feeTokens := []struct {
-		name  string
-		token common.Address
-	}{
-		{"BetaUSD", betaUSD},
-		{"ThetaUSD", thetaUSD},
-	}
-
-	for _, ft := range feeTokens {
+	for _, ft := range tc.stablecoins() {
 		t.Run(ft.name, func(t *testing.T) {
 			tx := tc.newTxBuilder().
 				SetNonce(tc.getNonce(sender.Address())).
@@ -1304,8 +1311,9 @@ func TestIntegration_SetUserFeeToken(t *testing.T) {
 	tc := newTestContext(t)
 	sender := tc.createAndFundSigner()
 
-	t.Run("SetToBetaUSD", func(t *testing.T) {
-		calldata := encodeCalldata(setUserTokenSelector, addressToBytes32(betaUSD))
+	userToken := tc.stablecoins()[0]
+	t.Run("SetTo"+userToken.name, func(t *testing.T) {
+		calldata := encodeCalldata(setUserTokenSelector, addressToBytes32(userToken.token))
 
 		tx := tc.newTxBuilder().
 			SetNonce(tc.getNonce(sender.Address())).
