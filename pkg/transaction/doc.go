@@ -3,7 +3,7 @@
 // TempoTransactions are Tempo's native account abstraction transaction type that support:
 //   - Batched calls: Execute multiple contract calls in a single transaction
 //   - 2D nonce system: Use sequence keys (nonceKey) for parallel transaction processing
-//   - Fee abstraction: Pay gas fees in stablecoins (e.g., AlphaUSD) instead of native tokens
+//   - Fee abstraction: Pay gas fees in stablecoins (e.g., pathUSD) instead of native tokens
 //   - Fee payer pattern: Allow third-party fee payers to sponsor transaction gas costs
 //   - Time-based validity: Set activation (validAfter) and expiration (validBefore) times
 //

@@ -9,7 +9,7 @@ async function main() {
   console.log('RPC URL:', config.getCleanRpcUrl());
   console.log('Chain ID:', config.chainId);
   console.log('Fee Payer Server:', config.feePayerServerUrl);
-  console.log('Fee Token:', config.alphaUsdAddress);
+  console.log('Fee Token:', config.tokenAddress);
 
   const account = privateKeyToAccount(config.clientPrivateKey);
   console.log('Client address:', account.address);
@@ -17,7 +17,7 @@ async function main() {
   const chain = {
     ...tempoModerato,
     id: config.chainId,
-    feeToken: config.alphaUsdAddress,
+    feeToken: config.tokenAddress,
     rpcUrls: {
       default: {
         http: [config.getCleanRpcUrl()],
@@ -50,10 +50,10 @@ async function main() {
   console.log('Sending transaction via fee payer relay...');
 
   const hash = await client.sendTransaction({
-    to: config.alphaUsdAddress,
+    to: config.tokenAddress,
     data: encodeFunctionData({ abi: erc20Abi, functionName: 'transfer', args: [account.address, 0n] }),
     value: 0n,
-    feeToken: config.alphaUsdAddress,
+    feeToken: config.tokenAddress,
     feePayer: true,
   } as any);
 

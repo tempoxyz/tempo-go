@@ -21,7 +21,7 @@ type Tx struct {
 	Nonce                uint64         `json:"nonce"`       // Current value of the sequence key
 	ValidBefore          uint64         `json:"validBefore"` // Optional expiration timestamp
 	ValidAfter           uint64         `json:"validAfter"`  // Optional activation timestamp
-	FeeToken             common.Address `json:"feeToken"`    // Stablecoin address for fees (e.g., AlphaUSD)
+	FeeToken             common.Address `json:"feeToken"`    // Stablecoin address for fees (e.g., pathUSD)
 
 	// KeyAuthorization holds the decoded RLP keyAuthorization tuple for access key
 	// transactions. Preserved as-is for re-serialization. Nil when not present.
@@ -88,7 +88,8 @@ const (
 
 // Common Tempo contract addresses.
 var (
-	// AlphaUSDAddress is the address of the AlphaUSD stablecoin on Tempo.
+	// AlphaUSDAddress is the address of the AlphaUSD test stablecoin.
+	// Testnet examples use PathUSDAddress instead.
 	AlphaUSDAddress = common.HexToAddress("0x20c0000000000000000000000000000000000001")
 
 	// NonceManagerAddress is the address of the Tempo Nonce Manager contract.

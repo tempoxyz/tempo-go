@@ -86,7 +86,7 @@ func TestRelayRequestBodyLimit(t *testing.T) {
 
 func TestConfigRequiresAuthentication(t *testing.T) {
 	for _, token := range []string{"", "short", strings.Repeat("a", 32)} {
-		c := &Config{AuthToken: token, AlphaUSDAddress: "0x20c0000000000000000000000000000000000001", TempoRPCURL: "http://localhost:8545", FeePayerPrivateKey: "test", Port: 3000, ChainID: 42431}
+		c := &Config{AuthToken: token, TokenAddress: "0x20c0000000000000000000000000000000000000", TempoRPCURL: "http://localhost:8545", FeePayerPrivateKey: "test", Port: 3000, ChainID: 42431}
 		if (c.Validate() == nil) != (len(token) >= 32) {
 			t.Fatal("unexpected authentication validation")
 		}

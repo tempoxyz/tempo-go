@@ -67,7 +67,7 @@ func main() {
     s, _ := signer.NewSigner("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
 
     recipient := common.HexToAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
-    amount := new(big.Int).Mul(big.NewInt(10), big.NewInt(1e18)) // 10 AlphaUSD (18 decimals)
+    amount := big.NewInt(10_000_000) // 10 pathUSD (6 decimals)
     transferData := buildERC20TransferData(recipient, amount)
 
     tx := transaction.NewDefault(transaction.ChainIdModerato)
@@ -75,9 +75,9 @@ func main() {
     // dynamic, capped at 1.2e10; set max fee at or above the cap to stay includable.
     tx.MaxFeePerGas = big.NewInt(20000000000)
     tx.MaxPriorityFeePerGas = big.NewInt(1000000000)
-    tx.Gas = 100000
+    tx.Gas = 600000 // a first transaction to a new address costs about 530,000 gas
     tx.Calls = []transaction.Call{{
-        To:    &transaction.AlphaUSDAddress,
+        To:    &transaction.PathUSDAddress,
         Value: big.NewInt(0),
         Data:  transferData,
     }}
@@ -117,7 +117,7 @@ tx.MaxFeePerGas = big.NewInt(20000000000)
 tx.MaxPriorityFeePerGas = big.NewInt(1000000000)
 tx.Gas = 100000
 tx.Calls = []transaction.Call{{
-    To:    &transaction.AlphaUSDAddress,
+    To:    &transaction.PathUSDAddress,
     Value: big.NewInt(0),
     Data:  transferData, // ERC20 transfer calldata
 }}
