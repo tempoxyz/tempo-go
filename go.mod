@@ -1,4 +1,4 @@
-// changelogs:version 0.8.1
+// changelogs:version 0.8.2
 module github.com/tempoxyz/tempo-go
 
 go 1.25.9
