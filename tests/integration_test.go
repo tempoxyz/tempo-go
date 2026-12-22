@@ -239,6 +239,11 @@ func (tc *testContext) fundAddress(address common.Address) {
 	if err == nil && resp.Error != nil {
 		tc.t.Logf("Faucet RPC failure: %v", resp.Error)
 	}
+	// The dev-account fallback funds only devnet tokens, so it cannot provision
+	// the OUSD that stablecoins() selects on testnet.
+	require.NotEqual(tc.t, int64(moderatoChainID), tc.chainID,
+		"tempo_fundAddress failed on testnet; the dev-account fallback cannot fund OUSD")
+
 	// Fallback: fund via TIP-20 transfer from the dev account
 	tc.t.Logf("tempo_fundAddress unavailable, funding %s via dev account TIP-20 transfer", address.Hex())
 	devSigner, err := signer.NewSigner(devKeyPrivate)
